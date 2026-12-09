@@ -1267,7 +1267,31 @@ FORCED_MAP = {
     "9909XRD PQC-3[Z]": "9909XRD_5[Z]", 
     "9910XRD-[X]": "9910XRD_5[X]",
     "9910XRD-[Y]": "9910XRD_5[Y]",
-    "9910XRD-[Z]": "9910XRD_5[Z]"
+    "9910XRD-[Z]": "9910XRD_5[Z]",
+ ##################T2K10543###############################
+    "9906XLD[X]": "9906XLD[X]",
+    "9906XLD[Y]": "9906XLD[Y]",
+    "9906XLD[Z]": "9906XLD[Z]",
+    "9907XLD PQC-3[X]": "9907XLD[X]",
+    "9907XLD PQC-3[Y]": "9907XLD[Y]",
+    "9907XLD PQC-3[Z]": "9907XLD[Z]",
+    "9908XLD PQC-3[X]": "9908XLD[X]",
+    "9908XLD PQC-3[Y]": "9908XLD[Y]",
+    "9908XLD PQC-3[Z]": "9908XLD[Z]",
+
+    "9906XRD[X]": "9906XRD[X]",
+    "9906XRD[Y]": "9906XRD[Y]",
+    "9906XRD[Z]": "9906XRD[Z]",
+    "9907XRD PQC-3[X]": "9907XRD[X]",
+    "9907XRD PQC-3[Y]": "9907XRD[Y]",
+    "9907XRD PQC-3[Z]": "9907XRD[Z]",
+    "9908XRD PQC-3[X]": "9908XRD[X]",
+    "9908XRD PQC-3[Y]": "9908XRD[Y]",
+    "9908XRD PQC-3[Z]": "9908XRD[Z]",
+
+    "9909XRD PQC-3[X]": "9909XRD[X]",
+    "9909XRD PQC-3[Y]": "9909XRD[Y]",
+    "9909XRD PQC-3[Z]": "9909XRD[Z]"
 }
 def map_axis(perceptron_axis):
     if perceptron_axis in FORCED_MAP:

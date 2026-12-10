@@ -1291,7 +1291,11 @@ FORCED_MAP = {
 
     "9909XRD PQC-3[X]": "9909XRD[X]",
     "9909XRD PQC-3[Y]": "9909XRD[Y]",
-    "9909XRD PQC-3[Z]": "9909XRD[Z]"
+    "9909XRD PQC-3[Z]": "9909XRD[Z]",
+
+    "9910XRD[X]": "9910XRD[X]",
+    "9910XRD[Y]": "9910XRD[Y]",
+    "9910XRD[Z]": "9910XRD[Z]"
 }
 def map_axis(perceptron_axis):
     if perceptron_axis in FORCED_MAP:

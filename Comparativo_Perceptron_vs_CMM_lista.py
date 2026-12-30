@@ -501,7 +501,7 @@ div[data-testid="stFileUploaderFile"] {
 st.markdown("""
 <div class="app-header">
 <div class="app-title">📄 Comparativo PU T2</div>
-<div class="app-subtitle">Comparación de mediciones PIERCE vs CMM</div>
+<div class="app-subtitle">Comparación de mediciones PERCEPTRON vs CMM</div>
 </div>
 """, unsafe_allow_html=True)
 #st.title("📄 Comparativo PU T2")
@@ -1036,25 +1036,35 @@ FORCED_MAP = {
     "3084BL PQC-41[X]": "3084BL[X]",
     "3084BL PQC-41[Y]": "3084BL[Y]",
     "3084BL PQC-41[Z]": "3084BL[Z]",
-    ##############################################
+    # 3124L
     "3124L PQC-9[X]": "3124L_P12[X]",
     "3124L PQC-9[Y]": "3124L_P12[Y]",
     "3124L PQC-9[Z]": "3124L_P12[Z]",
+
+    # 3124R
     "3124R PQC-9[X]": "3124R_P9[X]",
     "3124R PQC-9[Y]": "3124R_P9[Y]",
     "3124R PQC-9[Z]": "3124R_P9[Z]",
+
+    # 3125L
     "3125L PQC-9[X]": "3125L_P12[X]",
     "3125L PQC-9[Y]": "3125L_P12[Y]",
     "3125L PQC-9[Z]": "3125L_P12[Z]",
+
+    # 3125R
     "3125R PQC-9[X]": "3125R_P9[X]",
     "3125R PQC-9[Y]": "3125R_P9[Y]",
     "3125R PQC-9[Z]": "3125R_P9[Z]",
+
+    # 3126L
     "3126L PQC-9[X]": "3126L_P12[X]",
     "3126L PQC-9[Y]": "3126L_P12[Y]",
     "3126L PQC-9[Z]": "3126L_P12[Z]",
+
+    # 3126R
     "3126R PQC-9[X]": "3126R_P9[X]",
     "3126R PQC-9[Y]": "3126R_P9[Y]",
-    "3126R PQC-9[Z]": "3126R_P9[Z]",
+    "3126R PQC-9[Z]": "3126R_P9[Z]",      
     ##############################################
     "5001L[X]": "5001L[X]",
     "5001L[Y]": "5001L[Y]",
@@ -1425,7 +1435,7 @@ def calcular_estadisticas_perceptron(perceptron_vals, cmm_vals):
         )[0, 1]
     else:
         correlation = np.nan
-    # T-TEST PAREADO PIERCE vs CMM
+    # T-TEST PAREADO PERCEPTRON vs CMM
     if n >= 2:
         try:
             t_test = stats.ttest_rel(
@@ -1436,7 +1446,7 @@ def calcular_estadisticas_perceptron(perceptron_vals, cmm_vals):
             t_test = np.nan
     else:
         t_test = np.nan
-    # F-TEST Compara las varianzas PIERCE vs CMM
+    # F-TEST Compara las varianzas PERCEPTRON vs CMM
     if n >= 2:
         try:
             var_p = np.var(
@@ -1472,10 +1482,10 @@ def calcular_estadisticas_perceptron(perceptron_vals, cmm_vals):
         f_test = np.nan
     return {
         "n": n,
-        "PIERCE": stats_perceptron,
+        "PERCEPTRON": stats_perceptron,
         "CMM": stats_cmm,
         "Difference": stats_difference,
-        "Adjusted PIERCE": stats_adjusted,
+        "Adjusted PERCEPTRON": stats_adjusted,
         "Adjusted Difference": stats_adjusted_difference,
         "Adjustment": adjustment,
         "Correlation": correlation,
@@ -1499,7 +1509,7 @@ with col_cmm:
 with col_perceptron:
     st.markdown("""
     <div class="section-title">
-        📁 Archivos PIERCE
+        📁 Archivos PERCEPTRON
     </div>
     """, unsafe_allow_html=True)
     archivos_perceptron = st.file_uploader(
@@ -1524,7 +1534,7 @@ if archivos_perceptron and archivos_cmm:
         df_tmp, puntos_perceptron  = procesar_archivo(archivo, "perceptron")
         if df_tmp is not None and not df_tmp.empty:
             perceptron_dfs.append(df_tmp)
-        ##st.write(f"### 📄 PIERCE: {archivo.name}")
+        ##st.write(f"### 📄 PERCEPTRON: {archivo.name}")
         ##st.write("Puntos detectados:")
         ##st.write(puntos_perceptron)
 
@@ -1585,130 +1595,231 @@ if archivos_perceptron and archivos_cmm:
     else:
         station_name = nombre_sin_fecha
         model_name = "UNKNOWN"
-    cmm_columnas = list(df_cmm.columns)
-    perceptron_columnas = list(df_perceptron.columns)
-    ejes_mapeados = []
-    for cmm_eje, perceptron_eje in FORCED_MAP.items():
-        # El punto debe existir en PERCEPTRON
-        if perceptron_eje not in perceptron_columnas:
-            continue
-        # Buscar nombre EXACTO en CMM
-        if cmm_eje in cmm_columnas:
-            ejes_mapeados.append(
-                (
-                    perceptron_eje,
-                    cmm_eje
-                )
-            )
-        else:
-            match = re.match(
-                r"^(\d+[A-Z]+)\[([XYZ])\]$",
-                perceptron_eje.strip(),
-                re.IGNORECASE
-            )
-            if match:
-                checkpoint = match.group(1).upper()
-                axis = match.group(2).upper()
-
-                patron = re.compile(
-                    rf"^{re.escape(checkpoint)}\s+.*\[{axis}\]$",
-                    re.IGNORECASE
-                )
-
-                candidatos = [
-                    columna
-                    for columna in cmm_columnas
-                    if patron.match(str(columna).strip())
-                ]
-
-                if candidatos:
-
-                    ejes_mapeados.append(
-                        (
-                            perceptron_eje,
-                            candidatos[0]
-                        )
-                    )
-   
 
 
     # ============================================================
-    # CREAR TABLA DE MAPEOS
+    # EMPAREJAMIENTO MANUAL MULTIPLE POR PUNTO COMPLETO (X/Y/Z)
     # ============================================================
 
-    df_axes = pd.DataFrame(
-        ejes_mapeados,
-        columns=[
-            "Perceptron-Axis",
-            "CMM-Axis"
-        ]
-    ).drop_duplicates()
+    def obtener_grupos_ejes(columnas):
+        grupos = {}
+        for columna in columnas:
+            coincidencia = re.match(r"^(.*)\[([XYZ])\]$", str(columna).strip(), re.IGNORECASE)
+            if coincidencia:
+                base = coincidencia.group(1).strip()
+                eje = coincidencia.group(2).upper()
+                grupos.setdefault(base, {})[eje] = columna
+        return {
+            base: ejes for base, ejes in grupos.items()
+            if all(eje in ejes for eje in ["X", "Y", "Z"])
+        }
 
+    grupos_PERCEPTRON = obtener_grupos_ejes(df_perceptron.columns)
+    grupos_cmm = obtener_grupos_ejes(df_cmm.columns)
 
-    # ============================================================
-    # VALIDACIÓN
-    # ============================================================
-
-    if df_axes.empty:
-
-        st.error(
-            "⚠️ No se encontró ningún punto de la lista en el CMM."
-        )
-
-        st.write("### Columnas encontradas en PERCEPTRON")
-        st.write(list(df_perceptron.columns))
-
-        st.write("### Columnas encontradas en CMM")
-        st.write(list(df_cmm.columns))
-
+    if not grupos_PERCEPTRON:
+        st.error("No se detectaron puntos PERCEPTRON que tengan los tres ejes X, Y y Z.")
+        st.stop()
+    if not grupos_cmm:
+        st.error("No se detectaron puntos CMM que tengan los tres ejes X, Y y Z.")
         st.stop()
 
+    opciones_PERCEPTRON = sorted(grupos_PERCEPTRON.keys())
+    opciones_cmm = sorted(grupos_cmm.keys())
 
-    # ============================================================
-    # MOSTRAR MAPEOS EN PANTALLA PARA DEPURAR
-    # ============================================================
+    # Crear sugerencias iniciales con FORCED_MAP, pero permitir corregirlas.
+    sugerencias = []
+    for cmm_eje, PERCEPTRON_eje in FORCED_MAP.items():
+        mc = re.match(r"^(.*)\[([XYZ])\]$", str(cmm_eje).strip())
+        mp = re.match(r"^(.*)\[([XYZ])\]$", str(PERCEPTRON_eje).strip())
+        if not mc or not mp:
+            continue
+        base_cmm = mc.group(1).strip()
+        base_PERCEPTRON = mp.group(1).strip()
+        if base_cmm in grupos_cmm and base_PERCEPTRON in grupos_PERCEPTRON:
+            par = (base_PERCEPTRON, base_cmm)
+            if par not in sugerencias:
+                sugerencias.append(par)
 
-    st.subheader("🔗 Mapeo Perceptron → CMM")
+    # Si no hay sugerencias, iniciar con una fila vacía.
+    if not sugerencias:
+        sugerencias = [("", "")]
 
-    st.dataframe(
-        df_axes,
-        use_container_width=True,
-        hide_index=True
+    df_lista_inicial = pd.DataFrame(
+        sugerencias,
+        columns=["Punto PERCEPTRON", "Punto CMM"]
     )
- 
+
+    # Panel destacado para el match manual. Se muestra antes de los cálculos.
+    with st.container(border=True):
+        st.markdown("""
+        <div style="background:linear-gradient(135deg,#fff8df,#ffffff);
+                    border-left:8px solid #e0a800;border-radius:12px;
+                    padding:18px 22px;margin:0 0 16px 0;">
+            <div style="font-size:13px;font-weight:800;letter-spacing:1.2px;
+                        color:#9a6b00;margin-bottom:5px;">PASO 1 · CONFIGURACIÓN OBLIGATORIA</div>
+            <div style="font-size:26px;font-weight:800;color:#202938;">
+                🔗 MATCH MANUAL DE PUNTOS PERCEPTRON ↔ CMM
+            </div>
+            <div style="font-size:15px;color:#4b5563;margin-top:8px;">
+                Relaciona cada punto PERCEPTRON con su equivalente CMM antes de ejecutar la comparación.
+                Los ejes X, Y y Z se vinculan automáticamente.
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+        st.info(
+            "**Cómo usarlo:** selecciona el punto PERCEPTRON y el punto CMM en cada fila. "
+            "Puedes modificar las sugerencias, agregar varias filas y relacionar tantos puntos como necesites."
+        )
+
+        # Agregar equivalencias desde la parte superior. Los selectbox permiten
+        # escribir para buscar rápidamente entre los puntos disponibles.
+        if "equivalencias_manual_data" not in st.session_state:
+            st.session_state["equivalencias_manual_data"] = df_lista_inicial.copy()
+        if "equivalencias_manual_version" not in st.session_state:
+            st.session_state["equivalencias_manual_version"] = 0
+
+        st.markdown("### ➕ Agregar puntos manualmente")
+        col_PERCEPTRON, col_cmm, col_agregar = st.columns([2, 2, 1])
+        with col_PERCEPTRON:
+            nuevo_PERCEPTRON = st.selectbox(
+                "Buscar punto PERCEPTRON",
+                options=[""] + opciones_PERCEPTRON,
+                index=0,
+                key="nuevo_PERCEPTRON_manual",
+                help="Escribe el nombre o número del punto para filtrarlo."
+            )
+        with col_cmm:
+            nuevo_cmm = st.selectbox(
+                "Buscar punto CMM",
+                options=[""] + opciones_cmm,
+                index=0,
+                key="nuevo_cmm_manual",
+                help="Escribe el nombre o número del punto para filtrarlo."
+            )
+        with col_agregar:
+            st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
+            agregar_puntos = st.button(
+                "➕ Agregar",
+                use_container_width=True,
+                key="agregar_equivalencia_manual"
+            )
+
+        if agregar_puntos:
+            if not nuevo_PERCEPTRON or not nuevo_cmm:
+                st.warning("Selecciona un punto PERCEPTRON y un punto CMM para agregarlos.")
+            else:
+                actual = st.session_state["equivalencias_manual_data"].copy()
+                if (actual["Punto PERCEPTRON"] == nuevo_PERCEPTRON).any():
+                    st.warning("Ese punto PERCEPTRON ya está agregado.")
+                elif (actual["Punto CMM"] == nuevo_cmm).any():
+                    st.warning("Ese punto CMM ya está agregado.")
+                else:
+                    nueva_fila = pd.DataFrame([{
+                        "Punto PERCEPTRON": nuevo_PERCEPTRON,
+                        "Punto CMM": nuevo_cmm
+                    }])
+                    st.session_state["equivalencias_manual_data"] = pd.concat(
+                        [actual, nueva_fila], ignore_index=True
+                    )
+                    st.session_state["equivalencias_manual_version"] += 1
+                    st.rerun()
+
+        st.caption("Selecciona los puntos en los buscadores de arriba y presiona Agregar. También puedes corregir las equivalencias existentes en la tabla.")
+
+        with st.form("form_equivalencias_manual"):
+            df_lista_editable = st.data_editor(
+                st.session_state["equivalencias_manual_data"],
+                column_config={
+                    "Punto PERCEPTRON": st.column_config.SelectboxColumn(
+                        "Punto PERCEPTRON",
+                        options=[""] + opciones_PERCEPTRON,
+                        required=False
+                    ),
+                    "Punto CMM": st.column_config.SelectboxColumn(
+                        "Punto CMM",
+                        options=[""] + opciones_cmm,
+                        required=False
+                    )
+                },
+                num_rows="fixed",
+                hide_index=True,
+                use_container_width=True,
+                key="lista_equivalencias_manual_" + str(st.session_state["equivalencias_manual_version"])
+            )
+            confirmar_comparacion = st.form_submit_button(
+                "✅ CONFIRMAR MATCH Y EJECUTAR COMPARACIÓN",
+                type="primary",
+                use_container_width=True
+            )
+
+    if not confirmar_comparacion:
+        st.warning("Primero completa y confirma el MATCH MANUAL. Los cálculos y resultados aparecerán después de confirmar las equivalencias.")
+        st.stop()
+
+    # Eliminar filas incompletas y duplicadas antes de comparar.
+    df_equivalencias = df_lista_editable.copy()
+    df_equivalencias["Punto PERCEPTRON"] = df_equivalencias["Punto PERCEPTRON"].fillna("").astype(str).str.strip()
+    df_equivalencias["Punto CMM"] = df_equivalencias["Punto CMM"].fillna("").astype(str).str.strip()
+    df_equivalencias = df_equivalencias[
+        (df_equivalencias["Punto PERCEPTRON"] != "") &
+        (df_equivalencias["Punto CMM"] != "")
+    ].drop_duplicates().reset_index(drop=True)
+
+    # Validar que no se asigne el mismo punto dos veces.
+    duplicados_PERCEPTRON = df_equivalencias["Punto PERCEPTRON"].duplicated(keep=False)
+    duplicados_cmm = df_equivalencias["Punto CMM"].duplicated(keep=False)
+
+    if duplicados_PERCEPTRON.any() or duplicados_cmm.any():
+        st.error(
+            "Hay puntos repetidos en la lista. Cada punto PERCEPTRON y cada punto "
+            "CMM debe aparecer una sola vez. Corrige los duplicados para continuar."
+        )
+        st.stop()
+
+    ejes_mapeados = []
+    for _, equivalencia in df_equivalencias.iterrows():
+        base_PERCEPTRON = equivalencia["Punto PERCEPTRON"]
+        base_cmm = equivalencia["Punto CMM"]
+        for eje in ["X", "Y", "Z"]:
+            ejes_mapeados.append((
+                grupos_PERCEPTRON[base_PERCEPTRON][eje],
+                grupos_cmm[base_cmm][eje]
+            ))
 
     df_axes = pd.DataFrame(
         ejes_mapeados,
         columns=["Perceptron-Axis", "CMM-Axis"]
     ).drop_duplicates()
 
-    if df_axes.empty:
-        st.error(
-            "⚠️ No se encontró ningún punto de la lista en el CMM. "
-            "Revisa que los nombres de DIM del CMM correspondan a la lista."
-        )
+    st.metric("Puntos completos seleccionados", len(df_equivalencias))
+    if df_equivalencias.empty:
+        st.warning("Agrega al menos una equivalencia completa para habilitar la comparación.")
         st.stop()
 
-    # Mantener SOLO los puntos de la lista que sí existen en ambos archivos.
+    st.write("### Ejes que se compararán")
+    st.dataframe(df_axes, use_container_width=True, hide_index=True)
+
+    # Mantener SOLO los puntos seleccionados por el usuario.
     puntos_perceptron = df_axes["Perceptron-Axis"].tolist()
     puntos_cmm = df_axes["CMM-Axis"].tolist()
 
     columnas_perceptron = ["PSN", "JSN", "Fecha", "Hora"] + [
-        p for p in puntos_perceptron
-        if p in df_perceptron.columns
+        p for p in puntos_perceptron if p in df_perceptron.columns
     ]
-
     columnas_cmm = ["PSN", "JSN", "Fecha", "Hora"] + [
-        p for p in puntos_cmm
-        if p in df_cmm.columns
+        p for p in puntos_cmm if p in df_cmm.columns
     ]
-
-    # Quitar duplicados de nombres base antes de seleccionar.
     columnas_perceptron = list(dict.fromkeys(columnas_perceptron))
     columnas_cmm = list(dict.fromkeys(columnas_cmm))
 
     df_perceptron = df_perceptron[columnas_perceptron].copy()
     df_cmm = df_cmm[columnas_cmm].copy()
+
+    st.success(
+        f"Lista validada: {len(df_equivalencias)} puntos completos "
+        f"({len(df_axes)} ejes) listos para comparar."
+    )
 
     # --- Cálculo de correlaciones ---
 
@@ -1938,12 +2049,12 @@ if archivos_perceptron and archivos_cmm:
                             "Range"
                         ],
 
-                        "PIERCE": [
-                            resultado_stats["PIERCE"]["Mean"],
-                            resultado_stats["PIERCE"]["6 Sigma"],
-                            resultado_stats["PIERCE"]["Minimum"],
-                            resultado_stats["PIERCE"]["Maximum"],
-                            resultado_stats["PIERCE"]["Range"]
+                        "PERCEPTRON": [
+                            resultado_stats["PERCEPTRON"]["Mean"],
+                            resultado_stats["PERCEPTRON"]["6 Sigma"],
+                            resultado_stats["PERCEPTRON"]["Minimum"],
+                            resultado_stats["PERCEPTRON"]["Maximum"],
+                            resultado_stats["PERCEPTRON"]["Range"]
                         ],
 
                         "CMM": [
@@ -1962,12 +2073,12 @@ if archivos_perceptron and archivos_cmm:
                             resultado_stats["Difference"]["Range"]
                         ],
 
-                        "Adjusted PIERCE": [
-                            resultado_stats["Adjusted PIERCE"]["Mean"],
-                            resultado_stats["Adjusted PIERCE"]["6 Sigma"],
-                            resultado_stats["Adjusted PIERCE"]["Minimum"],
-                            resultado_stats["Adjusted PIERCE"]["Maximum"],
-                            resultado_stats["Adjusted PIERCE"]["Range"]
+                        "Adjusted PERCEPTRON": [
+                            resultado_stats["Adjusted PERCEPTRON"]["Mean"],
+                            resultado_stats["Adjusted PERCEPTRON"]["6 Sigma"],
+                            resultado_stats["Adjusted PERCEPTRON"]["Minimum"],
+                            resultado_stats["Adjusted PERCEPTRON"]["Maximum"],
+                            resultado_stats["Adjusted PERCEPTRON"]["Range"]
                         ],
 
                         "Adjusted Difference": [
@@ -1986,10 +2097,10 @@ if archivos_perceptron and archivos_cmm:
                     st.dataframe(
                         df_stats.style.format(
                             {
-                                "PIERCE": "{:.4f}",
+                                "PERCEPTRON": "{:.4f}",
                                 "CMM": "{:.4f}",
                                 "Difference": "{:.4f}",
-                                "Adjusted PIERCE": "{:.4f}",
+                                "Adjusted PERCEPTRON": "{:.4f}",
                                 "Adjusted Difference": "{:.4f}"
                             }
                         ),
@@ -2030,27 +2141,27 @@ if archivos_perceptron and archivos_cmm:
                             else "N/A"
                         )
 
-                    # 📈 Gráfica PIERCE vs CMM
+                    # 📈 Gráfica PERCEPTRON vs CMM
 
-                    st.markdown("### 📈 PIERCE vs CMM")
+                    st.markdown("### 📈 PERCEPTRON vs CMM")
 
                     df_grafica = pd.DataFrame({
                         "Medición": range(1, len(perceptron_vals) + 1),
-                        "PIERCE": perceptron_vals,
+                        "PERCEPTRON": perceptron_vals,
                         "CMM": cmm_vals
                     })
 
-                    media_pierce = np.mean(perceptron_vals)
+                    media_PERCEPTRON = np.mean(perceptron_vals)
                     media_cmm = np.mean(cmm_vals)
 
                     fig = go.Figure()
 
-                    # PIERCE - AZUL
+                    # PERCEPTRON - AZUL
                     fig.add_trace(go.Scatter(
                         x=df_grafica["Medición"],
-                        y=df_grafica["PIERCE"],
+                        y=df_grafica["PERCEPTRON"],
                         mode="lines+markers",
-                        name="PIERCE",
+                        name="PERCEPTRON",
                         line=dict(color="blue", width=3),
                         marker=dict(size=7)
                     ))
@@ -2065,13 +2176,13 @@ if archivos_perceptron and archivos_cmm:
                         marker=dict(size=7)
                     ))
 
-                    # MEDIA PIERCE
+                    # MEDIA PERCEPTRON
                     fig.add_hline(
-                        y=media_pierce,
+                        y=media_PERCEPTRON,
                         line_dash="dash",
                         line_color="blue",
                         line_width=2,
-                        annotation_text=f"Media PIERCE = {media_pierce:.3f}",
+                        annotation_text=f"Media PERCEPTRON = {media_PERCEPTRON:.3f}",
                         annotation_position="top left"
                     )
 
@@ -2138,14 +2249,14 @@ if archivos_perceptron and archivos_cmm:
 
                         df_detalle = pd.DataFrame({
 
-                            "PIERCE": perceptron_vals,
+                            "PERCEPTRON": perceptron_vals,
 
                             "CMM": cmm_vals,
 
                             "Difference":
                                 cmm_vals - perceptron_vals,
 
-                            "Adjusted PIERCE":
+                            "Adjusted PERCEPTRON":
                                 perceptron_vals +
                                 resultado_stats["Adjustment"],
 
@@ -2171,6 +2282,7 @@ if archivos_perceptron and archivos_cmm:
         df_perceptron.to_excel(writer, index=False, sheet_name="Perceptron")
         df_cmm.to_excel(writer, index=False, sheet_name="CMM")
         df_match.to_excel(writer, index=False, sheet_name="Match_JSN")
+        df_equivalencias.to_excel(writer, index=False, sheet_name="Equivalencias")
         df_axes.to_excel(writer, index=False, sheet_name="Eje-Mapping")
         df_correlacion.to_excel(writer, index=False, sheet_name="Correlacion")
 
